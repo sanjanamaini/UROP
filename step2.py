@@ -109,7 +109,7 @@ def main():
 
     print(conc, len(conc))
     print("Voronoi Nodes:", voronoi_nodes)
-    np.save('voronoi_nodes.npy', voronoi_nodes)
+    np.save('../Assets/voronoi_nodes.npy', voronoi_nodes)
 
 
 if __name__ == "__main__":
