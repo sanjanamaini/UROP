@@ -33,28 +33,53 @@ def createSquares(F, epsilon, p, i_offset=0, j_offset=0, voronoi_nodes=None):
         for j in range(0, cols, square_size):
             square = F[i:i + square_size, j:j + square_size]
 
-            if not isPure(square, p, epsilon):
+            if not isPure(square, p, epsilon, i + i_offset, j + j_offset, voronoi_nodes):
                 sub_square_size = square_size // 2
                 createSquares(square, epsilon, p, i + i_offset, j + j_offset, voronoi_nodes)
             else:
                 getHistogram(square, epsilon, p, i + i_offset, j + j_offset, voronoi_nodes)
 
 
-def isPure(square, p, epsilon):
+def isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes):
     ne = int((np.max(square) - np.min(square)) / epsilon)
     hist, _ = np.histogram(square.flatten(), bins=ne, range=(np.min(square), np.max(square)))
     max_frequency = np.max(hist)
-    return p * max_frequency > len(square) ** 2
+
+    if p * max_frequency > len(square) ** 2:
+        # If pure, calculate the center of gravity (Voronoi node) and median value
+        total_sum = np.sum(square)
+        i_indices, j_indices = np.indices(square.shape)
+        i_center = np.sum(i_indices * square) / total_sum if total_sum != 0 else 0
+        j_center = np.sum(j_indices * square) / total_sum if total_sum != 0 else 0
+
+        # Find the values corresponding to the maximum value from the histogram
+        max_value = np.argmax(hist)
+        values = square[square == max_value]
+
+        # Check if values array is not empty
+        if len(values) > 0:
+            # Calculate the median value as described in Equation (9)
+            median_value = np.median(values)
+        else:
+            median_value = 0
+
+        voronoi_nodes.append((i_center + i_offset, j_center + j_offset, median_value))
+
+        return True
+    else:
+        return False
+
 
 
 def getHistogram(square, epsilon, p, i_offset, j_offset, voronoi_nodes):
     ne = int((np.max(square) - np.min(square)) / epsilon)
-    plt.hist(square.flatten(), bins=ne, range=(np.min(square), np.max(square)))
     hist, bins_edge = np.histogram(square.flatten(), bins=ne, range=(np.min(square), np.max(square)))
     hist_dict = {}
-    plt.title("Histogram")
-    plt.xlabel("Value")
-    plt.ylabel("Frequency")
+
+    # plt.hist(square.flatten(), bins=ne, range=(np.min(square), np.max(square)))
+    # plt.title("Histogram")
+    # plt.xlabel("Value")
+    # plt.ylabel("Frequency")
 
     max_frequency = 0
     max_value = 0
@@ -64,15 +89,10 @@ def getHistogram(square, epsilon, p, i_offset, j_offset, voronoi_nodes):
             max_frequency = count
             max_value = value
 
-    if p * max_frequency > len(square) ** 2:
+    is_pure = isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes)
+
+    if is_pure:
         conc.update({max_value: max_frequency})
-
-        total_sum = np.sum(square)
-        i_indices, j_indices = np.indices(square.shape)
-        i_center = np.sum(i_indices * square) / total_sum
-        j_center = np.sum(j_indices * square) / total_sum
-
-        voronoi_nodes.append((i_center + i_offset, j_center + j_offset))
 
 
 def main():
@@ -89,6 +109,7 @@ def main():
 
     print(conc, len(conc))
     print("Voronoi Nodes:", voronoi_nodes)
+    np.save('voronoi_nodes.npy', voronoi_nodes)
 
 
 if __name__ == "__main__":
