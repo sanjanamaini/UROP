@@ -1,55 +1,77 @@
 import numpy as np
 from sklearn.cluster import KMeans, AgglomerativeClustering
+from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+from scipy.spatial import distance
+import matplotlib.pyplot as plt
 
-# Function to perform clustering for a given pixel
-def perform_clustering(pixel_values, num_clusters):
-    kmeans = KMeans(n_clusters=num_clusters, init='k-means++', random_state=42)
-    hierarchical = AgglomerativeClustering(n_clusters=num_clusters, linkage='average')
-    
-    kmeans_labels = kmeans.fit_predict(pixel_values.reshape(-1, 1))
-    hierarchical_labels = hierarchical.fit_predict(pixel_values.reshape(-1, 1))
+# Step 1: Load Hyperspectral Image and Voronoi Nodes
+hyperspectral_image = np.load('../Assets/030907-20x-roi4.npy')
+F=np.load('../Assets/F.npy')
+voronoi_nodes = np.load('../Assets/voronoi_nodes.npy')
 
-    return kmeans_labels, hierarchical_labels
+# Step 2: Clustering
+# Replace this with your specific clustering algorithm and parameters
+kmeans = KMeans(n_clusters=2)#.fit(F)  # or AgglomerativeClustering(...)
+hyperspectral_labels = kmeans.fit_predict(F)
+print(hyperspectral_labels)
 
-# Function to create multi-partition matrix for a pixel
-def create_multi_partition_matrix(pixel_values, num_clusters):
-    kmeans_labels, hierarchical_labels = perform_clustering(pixel_values, num_clusters)
-    return np.column_stack((kmeans_labels, hierarchical_labels))
+# Step 3: Hierarchical Clustering
+Z = linkage(F, method='average')  # You can choose a different linkage method
+dendrogram(Z)
+plt.title('Dendrogram for Hierarchical Clustering')
+plt.xlabel('Sample Index')
+plt.ylabel('Distance')
+plt.show()
 
-# Function to find strong patterns
+# Based on the dendrogram, choose a distance threshold or number of clusters
+# For example, you can visually inspect the dendrogram and find a height that represents the desired number of clusters
+# Or, use the fcluster function to automatically determine clusters based on a distance threshold
+
+# Example using fcluster
+# Replace 'threshold' with your chosen distance threshold
+threshold = 7  # Adjust this based on the dendrogram
+hyperspectral_labels = fcluster(Z, t=threshold)
+# Replace this with your specific hierarchical clustering method and parameters
+# You may use scipy.cluster.hierarchy.linkage and scipy.cluster.hierarchy.fcluster functions
+# Example: Z = linkage(hyperspectral_image, method='average')
+#          hyperspectral_labels = fcluster(Z, t=...)
+
+# Step 4: Number of Classes
+# Vary the number of classes and repeat clustering if needed
+
+
+# Step 5: Pixel Classification
+# Concatenate classes for each pixel
+# Replace this with your actual pixel data
+print("Size of hyperspectral_labels:", hyperspectral_labels.size)
+
+cluster_labels_2d = hyperspectral_labels.reshape(hyperspectral_image.shape[:2])
+
+# Now 'cluster_labels_2d' contains the cluster labels for each pixel in your hyperspectral image
+# You can use these labels for further analysis or visualization
+
+# Example: Display the segmented image
+plt.imshow(cluster_labels_2d, cmap='viridis')  # Adjust the cmap based on your preferences
+plt.title('Pixel Classification')
+plt.colorbar()
+plt.show()
+
+# Step 6: Multi-partition Matrix
+# Replace this with the actual construction of the multi-partition matrix
+multi_partition_matrix = np.array([...])
+
+# Step 7: Strong Patterns
 def find_strong_patterns(multi_partition_matrix):
-    unique_patterns = np.unique(multi_partition_matrix, axis=0)
     strong_patterns = []
-
-    for pattern in unique_patterns:
-        indices = np.all(multi_partition_matrix == pattern, axis=1)
-        if np.sum(indices) == len(pattern):
-            strong_patterns.append(pattern)
-
+    for i in range(multi_partition_matrix.shape[0]):
+        unique_patterns = np.unique(multi_partition_matrix[i], axis=0)
+        strong_patterns.append(unique_patterns)
     return strong_patterns
 
-# Main function
-def main():
-    num_clusters = 3  # Replace with the desired number of clusters
+# Step 8: Pattern Search
+strong_patterns = find_strong_patterns(multi_partition_matrix)
 
-    # Load Voronoi nodes from the .npy file
-    voronoi_nodes = np.load('../Assets/voronoi_nodes.npy')
-
-    # Assume your image size is known, replace with actual values
-    image_rows, image_cols = 100, 100  # Replace with your actual image size
-
-    # Create multi-partition matrix for all pixels
-    multi_partition_matrix = np.zeros((image_rows * image_cols, num_clusters * 2), dtype=int)
-    for i in range(image_rows):
-        for j in range(image_cols):
-            pixel_values = np.array([voronoi_node[2] for voronoi_node in voronoi_nodes])
-            multi_partition_matrix[i * image_cols + j, :] = create_multi_partition_matrix(pixel_values, num_clusters).flatten()
-
-    # Find strong patterns
-    strong_patterns = find_strong_patterns(multi_partition_matrix)
-
-    # Print or use strong patterns as needed
-    print("Strong Patterns:", strong_patterns)
-
-if __name__ == "__main__":
-    main()
+# Print or further process the results as needed
+print("Strong Patterns:")
+for i, pattern in enumerate(strong_patterns):
+    print(f"Pixel {i}: {pattern}")

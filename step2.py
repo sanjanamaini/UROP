@@ -103,7 +103,7 @@ def main():
     Ed = En // epsilon
     Z, Su = prepareSu(Ed)
     F = prepareF(Ed, Su)
-
+    np.save('../Assets/F.npy',F)
     voronoi_nodes = []  # List to store Voronoi nodes
     createSquares(F, epsilon, p, voronoi_nodes=voronoi_nodes)
 
