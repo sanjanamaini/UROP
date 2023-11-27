@@ -5,10 +5,6 @@ import math
 conc = {}
 
 
-def threshold(purity):
-    return purity
-
-
 def prepareSu(Ed):
     Z = Ed.flatten()
     Su = sorted(set(Z))
