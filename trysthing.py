@@ -173,14 +173,14 @@ def isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes, stack, ne, pro
 
         return False
 
-epsilon = 0.01
+epsilon = 0.1
 p = 30
 
-En = np.load('../Assets/normalisedMatrix.npy')[:1024,:1280]
+En = np.load('../Assets/normalisedMatrix.npy')[:1024][:512]
 
 Ed = (En / epsilon).astype(int)  # Adjust the scaling as needed
 Z, Su = prepareSu(Ed)
-print(np.max(Ed))
+# print(np.max(Ed))
 ne = int((np.max(Ed)-np.min(Ed))/epsilon)
 F = prepareF(Ed, Su)
 # print(F)
