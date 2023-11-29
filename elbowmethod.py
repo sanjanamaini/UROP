@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 
 # Load your hyperspectral image
-hyperspectral_image = np.load('../Assets/F.npy')
+img = np.load('../Assets/F.npy')
 
 # Define a range of cluster numbers to try
 cluster_range = range(1, 20)  # Try clusters from 1 to 10
@@ -12,7 +12,7 @@ cluster_range = range(1, 20)  # Try clusters from 1 to 10
 inertia_values = []
 for n_clusters in cluster_range:
     kmeans = KMeans(n_clusters=n_clusters)
-    kmeans.fit(hyperspectral_image)
+    kmeans.fit(img)
     inertia_values.append(kmeans.inertia_)
 
 # Plot the Elbow Curve
