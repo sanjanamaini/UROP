@@ -23,44 +23,6 @@ def center_of_gravity(matrix):
 
     return centroid
 
-def prepareSu(Ed):
-    Z = Ed.flatten()
-    Su = sorted(set(Z))
-    return Z, Su
-
-def prepareF(Ed, Su):
-    F = np.zeros_like(Ed, dtype=int)
-    for i, value in enumerate(Su):
-        F[Ed == value] = i
-    return F
-
-def createVoronoiNodes(F, epsilon, p):
-    voronoi_nodes = []
-
-    rows, cols = F.shape
-    square_size = math.gcd(rows, cols)
-    for i in range(0, rows, square_size):
-        for j in range(0, cols, square_size):
-            stack = [(i, j)]
-
-            while stack:
-                print((stack))
-                current_i, current_j = stack.pop()
-                square = F[current_i:current_i + square_size, current_j:current_j + square_size]
-
-                if square.size == 0:
-                    continue
-
-                if not isPure(square, p, epsilon, current_i, current_j, voronoi_nodes, stack):
-                    sub_square_size = square_size // 2
-                    if sub_square_size > 0:
-                        stack.extend([(current_i, current_j),
-                                      (current_i + sub_square_size, current_j),
-                                      (current_i, current_j + sub_square_size),
-                                      (current_i + sub_square_size, current_j + sub_square_size)])
-                if (current_i, current_j) in stack:
-                    stack.remove((current_i, current_j))
-    return voronoi_nodes
 
 def center_of_gravity(matrix):
     num_rows = len(matrix)
@@ -91,12 +53,12 @@ def createVoronoiNodes(F, epsilon, p, ne):
     processed_squares = set()  # Initialize an empty set to keep track of processed squares
 
     rows, cols = F.shape
-    square_size = math.gcd(rows, cols)
+    square_size = math.gcd(rows, cols)//4
     for i in range(0, rows, square_size):
         for j in range(0, cols, square_size):
             stack = [(i, j)]
-
             while stack:
+                # print(stack)
                 current_i, current_j = stack.pop()
                 square = F[current_i:current_i + square_size, current_j:current_j + square_size]
 
@@ -135,8 +97,8 @@ def isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes, stack, ne, pro
         cog = center_of_gravity(square)
 
         # Find the nearest coordinate to the center of gravity
-        nearest_i = int(round(cog[0]))
-        nearest_j = int(round(cog[1]))
+        nearest_i = ((cog[0]))
+        nearest_j = ((cog[1]))
 
         # Ensure that the nearest coordinate is within the bounds of the square
         nearest_i = max(0, min(nearest_i, square.shape[0] - 1))
@@ -146,9 +108,9 @@ def isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes, stack, ne, pro
         if (i_offset, j_offset, nearest_i, nearest_j) in processed_squares:
             return False
 
-        median_value = square[nearest_i, nearest_j]
+        # median_value = square[nearest_i, nearest_j]
 
-        voronoi_nodes.append((cog[0] + i_offset, cog[1] + j_offset, median_value))
+        voronoi_nodes.append((cog[0] + i_offset, cog[1] + j_offset)) #median_value))
         processed_squares.add((i_offset, j_offset, nearest_i, nearest_j))
         print("found", (cog[0] + i_offset, cog[1] + j_offset))
         return True
@@ -176,7 +138,7 @@ def isPure(square, p, epsilon, i_offset, j_offset, voronoi_nodes, stack, ne, pro
 epsilon = 0.1
 p = 30
 
-En = np.load('../Assets/normalisedMatrix.npy')[:1024][:512]
+En = np.load('../Assets/normalisedMatrix.npy')
 
 Ed = (En / epsilon).astype(int)  # Adjust the scaling as needed
 Z, Su = prepareSu(Ed)
